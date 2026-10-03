@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>本金收益计算器</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                "Microsoft YaHei",
+                Arial,
+                sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        .header p {
+            margin-top: 10px;
+            color: #6b7280;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, .06);
+            margin-bottom: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-box input {
+            width: 100%;
+            height: 50px;
+            border: 1px solid #d9dee8;
+            border-radius: 10px;
+            padding: 0 65px 0 15px;
+            font-size: 16px;
+            outline: none;
+            transition: .2s;
+        }
+
+        .input-box input:focus {
+            border-color: #1677ff;
+            box-shadow: 0 0 0 3px rgba(22, 119, 255, .1);
+        }
+
+        .unit {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            pointer-events: none;
+        }
+
+        .rate-tip {
+            margin-top: 7px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .mode {
+            margin-top: 22px;
+        }
+
+        .mode-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mode-buttons button {
+            flex: 1;
+            height: 46px;
+            border: 1px solid #d9dee8;
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .mode-buttons button.active {
+            color: #fff;
+            background: #1677ff;
+            border-color: #1677ff;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .result-box {
+            background: #f7f9fc;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .result-label {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .highlight {
+            color: #1677ff;
+        }
+
+        .big-result {
+            margin-top: 20px;
+            background: #f0f6ff;
+            border-radius: 14px;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .big-result span {
+            color: #666;
+        }
+
+        .big-result strong {
+            font-size: 32px;
+            color: #1677ff;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 380px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            padding: 13px 10px;
+            text-align: right;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: left;
+        }
+
+        th {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .tip {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #888;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        @media(max-width:800px) {
+
+            .container {
+                margin-top: 20px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .big-result {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+        }
+
+        @media(max-width:450px) {
+
+            .card {
+                padding: 20px;
+            }
+
+            .results {
+                grid-template-columns: 1fr;
+            }
+
+            .mode-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+
+            <h1 id="pageTitle">本金收益计算器</h1>
+
+            <p id="pageSubtitle">
+                年化收益率与每日收益率实时双向换算
+            </p>
+
+        </div>
+
+
+        <!-- 输入区域 -->
+
+        <div class="card">
+
+            <div class="form-grid">
+
+                <!-- 本金 -->
+
+                <div class="form-group">
+
+                    <label>本金</label>
+
+                    <div class="input-box">
+
+                        <input type="number" id="principal" value="10000" min="0" step="0.01">
+
+                        <span class="unit">
+                            元
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- 持有天数 -->
+
+                <div class="form-group">
+
+                    <label>持有天数</label>
+
+                    <div class="input-box">
+
+                        <input type="number" id="days" value="365" min="1" step="1">
+
+                        <span class="unit">
+                            天
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- 年化 -->
+
+                <div class="form-group">
+
+                    <label>
+                        年化收益率
+                    </label>
+
+                    <div class="input-box">
+
+                        <input type="number" id="annualRate" value="3.5" min="0" step="0.000001">
+
+                        <span class="unit">
+                            %
+                        </span>
+
+                    </div>
+
+                    <div class="rate-tip">
+                        修改年化收益率会自动换算每日收益率
+                    </div>
+
+                </div>
+
+
+                <!-- 每日 -->
+
+                <div class="form-group">
+
+                    <label>
+                        每日收益率
+                    </label>
+
+                    <div class="input-box">
+
+                        <input type="number" id="dailyRate" value="0.009447" min="0" step="0.000001">
+
+                        <span class="unit">
+                            %
+                        </span>
+
+                    </div>
+
+                    <div class="rate-tip">
+                        修改每日收益率会自动反算年化收益率
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- 模式 -->
+
+            <div class="mode">
+
+                <div class="mode-title">
+                    收益计算方式
+                </div>
+
+                <div class="mode-buttons">
+
+                    <button id="simpleBtn" class="active" onclick="setMode('simple')">
+                        简单收益
+                    </button>
+
+                    <button id="compoundBtn" onclick="setMode('compound')">
+                        每日复利
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 结果 -->
+
+        <div class="card">
+
+            <div class="results">
+
+                <div class="result-box">
+
+                    <div class="result-label">
+                        每日收益
+                    </div>
+
+                    <div class="result-value highlight" id="dailyProfit">
+                        ¥0.00
+                    </div>
+
+                </div>
+
+
+                <div class="result-box">
+
+                    <div class="result-label">
+                        每30天收益
+                    </div>
+
+                    <div class="result-value highlight" id="monthlyProfit">
+                        ¥0.00
+                    </div>
+
+                </div>
+
+
+                <div class="result-box">
+
+                    <div class="result-label">
+                        1年收益
+                    </div>
+
+                    <div class="result-value highlight" id="yearProfit">
+                        ¥0.00
+                    </div>
+
+                </div>
+
+
+                <div class="result-box">
+
+                    <div class="result-label">
+                        当前模式
+                    </div>
+
+                    <div class="result-value" id="modeText">
+                        简单收益
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="big-result">
+
+                <span>
+                    持有期预计收益
+                </span>
+
+                <strong id="totalProfit">
+                    ¥0.00
+                </strong>
+
+            </div>
+
+
+            <div class="big-result">
+
+                <span>
+                    最终本息合计
+                </span>
+
+                <strong id="finalAmount">
+                    ¥0.00
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- 收益曲线 -->
+
+        <div class="card">
+
+            <h2>
+                收益增长曲线
+            </h2>
+
+            <div class="chart-container">
+
+                <canvas id="chart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <!-- 每月明细 -->
+
+        <div class="card">
+
+            <h2>
+                收益明细
+            </h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>时间</th>
+
+                            <th>期初本金</th>
+
+                            <th>本期收益</th>
+
+                            <th>累计收益</th>
+
+                            <th>本息合计</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="detailTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <div class="tip">
+
+            简单收益模式：每日收益率按照初始本金计算。<br>
+
+            每日复利模式：每天产生的收益自动加入本金继续计算。<br>
+
+            一年按照 365 天计算，每月按照 30 天估算。
+
+        </div>
+
+    </div>
+
+
+    <script src="calculator-data.js"></script>
+    <script>
+
+        let mode = "simple";
+
+        let changingRate = false;
+
+        function applyConfig() {
+            const config = window.CALCULATOR_DATA || {};
+            const values = config.initialValues || {};
+
+            document.getElementById("pageTitle").textContent = config.title || "本金收益计算器";
+            document.getElementById("pageSubtitle").textContent = config.subtitle || "年化收益率与每日收益率实时双向换算";
+
+            document.getElementById("principal").value = values.principal ?? 10000;
+            document.getElementById("days").value = values.days ?? 365;
+            document.getElementById("annualRate").value = values.annualRate ?? 3.5;
+            document.getElementById("dailyRate").value = values.dailyRate ?? 0.009447;
+
+            mode = values.mode === "compound" ? "compound" : "simple";
+            setMode(mode);
+        }
+
+
+        /* =========================
+           模式切换
+        ========================= */
+
+        function setMode(newMode) {
+
+            mode = newMode;
+
+            document
+                .getElementById("simpleBtn")
+                .classList
+                .toggle(
+                    "active",
+                    mode === "simple"
+                );
+
+            document
+                .getElementById("compoundBtn")
+                .classList
+                .toggle(
+                    "active",
+                    mode === "compound"
+                );
+
+            document.getElementById(
+                "modeText"
+            ).textContent =
+                mode === "simple"
+                    ? "简单收益"
+                    : "每日复利";
+
+            /*
+             * 切换模式时重新按照当前年化率
+             * 计算每日收益率
+             */
+
+            syncDailyFromAnnual();
+
+            calculate();
+
+        }
+
+
+        /* =========================
+           年化 → 每日
+        ========================= */
+
+        function syncDailyFromAnnual() {
+
+            if (changingRate) return;
+
+            changingRate = true;
+
+            const annual =
+                parseFloat(
+                    document.getElementById(
+                        "annualRate"
+                    ).value
+                ) || 0;
+
+
+            let daily;
+
+
+            if (mode === "compound") {
+
+                /*
+                 * 每日复利：
+                 *
+                 * (1 + 年化率)^(1/365) - 1
+                 */
+
+                daily =
+                    (
+                        Math.pow(
+                            1 + annual / 100,
+                            1 / 365
+                        ) - 1
+                    ) * 100;
+
+            } else {
+
+                /*
+                 * 简单收益：
+                 *
+                 * 年化率 ÷ 365
+                 */
+
+                daily =
+                    annual / 365;
+
+            }
+
+
+            document.getElementById(
+                "dailyRate"
+            ).value =
+                formatRateInput(daily);
+
+
+            changingRate = false;
+
+        }
+
+
+        /* =========================
+           每日 → 年化
+        ========================= */
+
+        function syncAnnualFromDaily() {
+
+            if (changingRate) return;
+
+            changingRate = true;
+
+            const daily =
+                parseFloat(
+                    document.getElementById(
+                        "dailyRate"
+                    ).value
+                ) || 0;
+
+
+            let annual;
+
+
+            if (mode === "compound") {
+
+                /*
+                 * 每日复利反算年化：
+                 *
+                 * (1 + 每日率)^365 - 1
+                 */
+
+                annual =
+                    (
+                        Math.pow(
+                            1 + daily / 100,
+                            365
+                        ) - 1
+                    ) * 100;
+
+            } else {
+
+                /*
+                 * 简单收益：
+                 *
+                 * 每日率 × 365
+                 */
+
+                annual =
+                    daily * 365;
+
+            }
+
+
+            document.getElementById(
+                "annualRate"
+            ).value =
+                formatRateInput(annual);
+
+
+            changingRate = false;
+
+        }
+
+
+        /* =========================
+           利率显示精度
+        ========================= */
+
+        function formatRateInput(value) {
+
+            if (!isFinite(value)) {
+                return "0";
+            }
+
+            /*
+             * 最多显示 8 位小数
+             */
+
+            return Number(
+                value.toFixed(8)
+            );
+
+        }
+
+
+        /* =========================
+           金额格式
+        ========================= */
+
+        function money(value) {
+
+            return "¥" +
+                value.toLocaleString(
+                    "zh-CN",
+                    {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }
+                );
+
+        }
+
+
+        /* =========================
+           主计算
+        ========================= */
+
+        function calculate() {
+
+            const principal =
+                parseFloat(
+                    document.getElementById(
+                        "principal"
+                    ).value
+                ) || 0;
+
+
+            const annual =
+                parseFloat(
+                    document.getElementById(
+                        "annualRate"
+                    ).value
+                ) || 0;
+
+
+            const daily =
+                parseFloat(
+                    document.getElementById(
+                        "dailyRate"
+                    ).value
+                ) || 0;
+
+
+            const days =
+                parseInt(
+                    document.getElementById(
+                        "days"
+                    ).value
+                ) || 0;
+
+
+            let finalAmount;
+            let totalProfit;
+
+
+            /* =========================
+               简单收益
+            ========================= */
+
+            if (mode === "simple") {
+
+                finalAmount =
+                    principal *
+                    (
+                        1 +
+                        daily / 100 * days
+                    );
+
+                totalProfit =
+                    finalAmount -
+                    principal;
+
+            }
+
+
+            /* =========================
+               每日复利
+            ========================= */
+
+            else {
+
+                finalAmount =
+                    principal *
+                    Math.pow(
+                        1 + daily / 100,
+                        days
+                    );
+
+                totalProfit =
+                    finalAmount -
+                    principal;
+
+            }
+
+
+            /* 每日收益 */
+
+            let dailyProfit;
+
+
+            if (mode === "simple") {
+
+                dailyProfit =
+                    principal *
+                    daily / 100;
+
+            } else {
+
+                dailyProfit =
+                    principal *
+                    daily / 100;
+
+            }
+
+
+            /* 30天收益 */
+
+            let monthlyProfit;
+
+
+            if (mode === "simple") {
+
+                monthlyProfit =
+                    principal *
+                    (
+                        Math.pow(
+                            1 + daily / 100,
+                            30
+                        ) - 1
+                    );
+
+                /*
+                 * 简单收益不能复利
+                 */
+
+                monthlyProfit =
+                    principal *
+                    daily / 100 *
+                    30;
+
+            } else {
+
+                monthlyProfit =
+                    principal *
+                    (
+                        Math.pow(
+                            1 + daily / 100,
+                            30
+                        ) - 1
+                    );
+
+            }
+
+
+            /* 一年收益 */
+
+            let yearProfit;
+
+
+            if (mode === "simple") {
+
+                yearProfit =
+                    principal *
+                    daily / 100 *
+                    365;
+
+            } else {
+
+                yearProfit =
+                    principal *
+                    (
+                        Math.pow(
+                            1 + daily / 100,
+                            365
+                        ) - 1
+                    );
+
+            }
+
+
+            document.getElementById(
+                "dailyProfit"
+            ).textContent =
+                money(dailyProfit);
+
+
+            document.getElementById(
+                "monthlyProfit"
+            ).textContent =
+                money(monthlyProfit);
+
+
+            document.getElementById(
+                "yearProfit"
+            ).textContent =
+                money(yearProfit);
+
+
+            document.getElementById(
+                "totalProfit"
+            ).textContent =
+                money(totalProfit);
+
+
+            document.getElementById(
+                "finalAmount"
+            ).textContent =
+                money(finalAmount);
+
+
+            drawChart(
+                principal,
+                daily,
+                days
+            );
+
+
+            createTable(
+                principal,
+                daily,
+                days
+            );
+
+        }
+
+
+        /* =========================
+           收益曲线
+        ========================= */
+
+        function drawChart(
+            principal,
+            daily,
+            days
+        ) {
+
+            const canvas =
+                document.getElementById(
+                    "chart"
+                );
+
+            const ctx =
+                canvas.getContext("2d");
+
+
+            const rect =
+                canvas.getBoundingClientRect();
+
+
+            const dpr =
+                window.devicePixelRatio || 1;
+
+
+            canvas.width =
+                rect.width * dpr;
+
+            canvas.height =
+                rect.height * dpr;
+
+
+            ctx.scale(
+                dpr,
+                dpr
+            );
+
+
+            const width =
+                rect.width;
+
+            const height =
+                rect.height;
+
+
+            ctx.clearRect(
+                0,
+                0,
+                width,
+                height
+            );
+
+
+            if (days <= 0) return;
+
+
+            const points = [];
+
+            const step =
+                Math.max(
+                    1,
+                    Math.ceil(days / 100)
+                );
+
+
+            for (
+                let day = 0;
+                day <= days;
+                day += step
+            ) {
+
+                let amount;
+
+
+                if (mode === "simple") {
+
+                    amount =
+                        principal *
+                        (
+                            1 +
+                            daily / 100 *
+                            day
+                        );
+
+                } else {
+
+                    amount =
+                        principal *
+                        Math.pow(
+                            1 + daily / 100,
+                            day
+                        );
+
+                }
+
+
+                points.push({
+                    day,
+                    amount
+                });
+
+            }
+
+
+            if (
+                points[points.length - 1].day
+                !== days
+            ) {
+
+                let amount;
+
+
+                if (mode === "simple") {
+
+                    amount =
+                        principal *
+                        (
+                            1 +
+                            daily / 100 *
+                            days
+                        );
+
+                } else {
+
+                    amount =
+                        principal *
+                        Math.pow(
+                            1 + daily / 100,
+                            days
+                        );
+
+                }
+
+
+                points.push({
+                    day: days,
+                    amount
+                });
+
+            }
+
+
+            const amounts =
+                points.map(
+                    p => p.amount
+                );
+
+
+            const min =
+                Math.min(...amounts);
+
+            const max =
+                Math.max(...amounts);
+
+
+            const padding = {
+                left: 70,
+                right: 20,
+                top: 20,
+                bottom: 45
+            };
+
+
+            const chartWidth =
+                width -
+                padding.left -
+                padding.right;
+
+
+            const chartHeight =
+                height -
+                padding.top -
+                padding.bottom;
+
+
+            /* 网格 */
+
+            ctx.strokeStyle =
+                "#e9edf3";
+
+            ctx.lineWidth = 1;
+
+
+            for (
+                let i = 0;
+                i <= 4;
+                i++
+            ) {
+
+                const y =
+                    padding.top +
+                    chartHeight *
+                    i / 4;
+
+
+                ctx.beginPath();
+
+                ctx.moveTo(
+                    padding.left,
+                    y
+                );
+
+                ctx.lineTo(
+                    width -
+                    padding.right,
+                    y
+                );
+
+                ctx.stroke();
+
+
+                const value =
+                    max -
+                    (
+                        max - min
+                    ) * i / 4;
+
+
+                ctx.fillStyle =
+                    "#888";
+
+                ctx.font =
+                    "12px Arial";
+
+                ctx.textAlign =
+                    "right";
+
+
+                ctx.fillText(
+                    money(value),
+                    padding.left - 8,
+                    y + 4
+                );
+
+            }
+
+
+            /* 曲线 */
+
+            ctx.beginPath();
+
+
+            points.forEach(
+                (point, index) => {
+
+                    const x =
+                        padding.left +
+                        chartWidth *
+                        point.day /
+                        days;
+
+
+                    const y =
+                        padding.top +
+                        chartHeight *
+                        (
+                            max -
+                            point.amount
+                        ) /
+                        (
+                            max -
+                            min || 1
+                        );
+
+
+                    if (index === 0) {
+
+                        ctx.moveTo(
+                            x,
+                            y
+                        );
+
+                    } else {
+
+                        ctx.lineTo(
+                            x,
+                            y
+                        );
+
+                    }
+
+                }
+            );
+
+
+            ctx.strokeStyle =
+                "#1677ff";
+
+            ctx.lineWidth = 3;
+
+            ctx.stroke();
+
+
+            /* X轴 */
+
+            ctx.fillStyle =
+                "#888";
+
+            ctx.font =
+                "12px Arial";
+
+            ctx.textAlign =
+                "center";
+
+
+            ctx.fillText(
+                "0天",
+                padding.left,
+                height - 15
+            );
+
+
+            ctx.fillText(
+                days + "天",
+                width - padding.right,
+                height - 15
+            );
+
+        }
+
+
+        /* =========================
+           明细表
+        ========================= */
+
+        function createTable(
+            principal,
+            daily,
+            days
+        ) {
+
+            const table =
+                document.getElementById(
+                    "detailTable"
+                );
+
+
+            table.innerHTML = "";
+
+
+            const months =
+                Math.ceil(
+                    days / 30
+                );
+
+
+            let previousAmount =
+                principal;
+
+
+            for (
+                let i = 1;
+                i <= months;
+                i++
+            ) {
+
+                const currentDay =
+                    Math.min(
+                        i * 30,
+                        days
+                    );
+
+
+                let amount;
+
+
+                if (mode === "simple") {
+
+                    amount =
+                        principal *
+                        (
+                            1 +
+                            daily / 100 *
+                            currentDay
+                        );
+
+                } else {
+
+                    amount =
+                        principal *
+                        Math.pow(
+                            1 + daily / 100,
+                            currentDay
+                        );
+
+                }
+
+
+                const periodProfit =
+                    amount -
+                    previousAmount;
+
+
+                const cumulative =
+                    amount -
+                    principal;
+
+
+                const tr =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                tr.innerHTML = `
+
+            <td>
+                第 ${i} 个月
+                （${currentDay}天）
+            </td>
+
+            <td>
+                ${money(previousAmount)}
+            </td>
+
+            <td>
+                ${money(periodProfit)}
+            </td>
+
+            <td>
+                ${money(cumulative)}
+            </td>
+
+            <td>
+                ${money(amount)}
+            </td>
+
+        `;
+
+
+                table.appendChild(tr);
+
+
+                previousAmount =
+                    amount;
+
+
+                if (
+                    currentDay >= days
+                ) {
+                    break;
+                }
+
+            }
+
+        }
+
+
+        /* =========================
+           年化利率输入
+        ========================= */
+
+        document
+            .getElementById("annualRate")
+            .addEventListener(
+                "input",
+                function () {
+
+                    if (!changingRate) {
+
+                        syncDailyFromAnnual();
+
+                    }
+
+                    calculate();
+
+                }
+            );
+
+
+        /* =========================
+           每日收益率输入
+        ========================= */
+
+        document
+            .getElementById("dailyRate")
+            .addEventListener(
+                "input",
+                function () {
+
+                    if (!changingRate) {
+
+                        syncAnnualFromDaily();
+
+                    }
+
+                    calculate();
+
+                }
+            );
+
+
+        /* =========================
+           其他输入
+        ========================= */
+
+        document
+            .getElementById("principal")
+            .addEventListener(
+                "input",
+                calculate
+            );
+
+
+        document
+            .getElementById("days")
+            .addEventListener(
+                "input",
+                calculate
+            );
+
+
+        /* =========================
+           窗口变化
+        ========================= */
+
+        window.addEventListener(
+            "resize",
+            calculate
+        );
+
+
+        /* =========================
+           初始化
+        ========================= */
+
+        applyConfig();
+
+    </script>
+
+</body>
+
+</html>
