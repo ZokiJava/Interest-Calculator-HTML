@@ -2,1541 +2,1524 @@
 <html lang="zh-CN">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KirinBonus 投资计算工具箱 — 本金收益 · 币种汇率换算 · 加息券年化 · 定投复利</title>
+  <meta name="description" content="免费、极速、无需登录的投资计算工具箱，专为 KirinBonus.com 港澳银行定存、海外券商与多币种理财场景打造。支持年化/日收益双向换算、实时多币种汇率换算与汇差损耗、加息券与迎新综合年化、定投复利、目标反推、跨币种方案对比及港美股股息税后测算。">
+  <meta name="keywords" content="本金收益计算器,年化收益率计算器,汇率换算,港币兑人民币,加息券年化计算,定投复利计算器,股息税后计算,KirinBonus">
+  <meta name="theme-color" content="#1d4ed8">
 
-    <title>本金收益计算器</title>
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="KirinBonus 投资计算工具箱">
+  <meta property="og:description" content="年化/日收益双向换算、实时多币种汇率换算、加息券综合年化、定投复利与跨币种方案对比。">
+  <meta property="og:site_name" content="KirinBonus">
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/styles.css?v=2.0.1">
 
-        body {
-            margin: 0;
-            font-family:
-                -apple-system,
-                BlinkMacSystemFont,
-                "Segoe UI",
-                "Microsoft YaHei",
-                Arial,
-                sans-serif;
-            background: #f5f7fb;
-            color: #1f2937;
-        }
+  <!-- 防止暗色模式首屏闪烁 -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("kb_theme");
+        var dark = saved ? saved === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
 
-        .container {
-            width: 100%;
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .header h1 {
-            margin: 0;
-            font-size: 32px;
-        }
-
-        .header p {
-            margin-top: 10px;
-            color: #6b7280;
-        }
-
-        .card {
-            background: #fff;
-            border-radius: 18px;
-            padding: 28px;
-            box-shadow: 0 10px 35px rgba(0, 0, 0, .06);
-            margin-bottom: 22px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-        }
-
-        .input-box {
-            position: relative;
-        }
-
-        .input-box input {
-            width: 100%;
-            height: 50px;
-            border: 1px solid #d9dee8;
-            border-radius: 10px;
-            padding: 0 65px 0 15px;
-            font-size: 16px;
-            outline: none;
-            transition: .2s;
-        }
-
-        .input-box input:focus {
-            border-color: #1677ff;
-            box-shadow: 0 0 0 3px rgba(22, 119, 255, .1);
-        }
-
-        .unit {
-            position: absolute;
-            right: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #888;
-            pointer-events: none;
-        }
-
-        .rate-tip {
-            margin-top: 7px;
-            color: #999;
-            font-size: 12px;
-        }
-
-        .mode {
-            margin-top: 22px;
-        }
-
-        .mode-title {
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .mode-buttons {
-            display: flex;
-            gap: 10px;
-        }
-
-        .mode-buttons button {
-            flex: 1;
-            height: 46px;
-            border: 1px solid #d9dee8;
-            border-radius: 10px;
-            background: #fff;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .mode-buttons button.active {
-            color: #fff;
-            background: #1677ff;
-            border-color: #1677ff;
-        }
-
-        .results {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-        }
-
-        .result-box {
-            background: #f7f9fc;
-            border-radius: 14px;
-            padding: 20px;
-        }
-
-        .result-label {
-            color: #6b7280;
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-
-        .result-value {
-            font-size: 23px;
-            font-weight: 700;
-        }
-
-        .highlight {
-            color: #1677ff;
-        }
-
-        .big-result {
-            margin-top: 20px;
-            background: #f0f6ff;
-            border-radius: 14px;
-            padding: 25px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .big-result span {
-            color: #666;
-        }
-
-        .big-result strong {
-            font-size: 32px;
-            color: #1677ff;
-        }
-
-        .chart-container {
-            width: 100%;
-            height: 380px;
-        }
-
-        canvas {
-            width: 100%;
-            height: 100%;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
-
-        th,
-        td {
-            padding: 13px 10px;
-            text-align: right;
-            border-bottom: 1px solid #edf0f5;
-        }
-
-        th:first-child,
-        td:first-child {
-            text-align: left;
-        }
-
-        th {
-            color: #6b7280;
-            font-weight: 500;
-        }
-
-        .tip {
-            margin-top: 20px;
-            font-size: 13px;
-            color: #888;
-            line-height: 1.7;
-            text-align: center;
-        }
-
-        @media(max-width:800px) {
-
-            .container {
-                margin-top: 20px;
-            }
-
-            .header h1 {
-                font-size: 26px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .results {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .big-result {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-
-            .chart-container {
-                height: 280px;
-            }
-        }
-
-        @media(max-width:450px) {
-
-            .card {
-                padding: 20px;
-            }
-
-            .results {
-                grid-template-columns: 1fr;
-            }
-
-            .mode-buttons {
-                flex-direction: column;
-            }
-        }
-    </style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "KirinBonus 投资计算工具箱",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "zh-CN",
+      "description": "本金收益、实时多币种汇率换算、加息券综合年化、定投复利、目标反推、跨币种方案对比与股息税后测算工具。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "KirinBonus",
+        "url": "https://kirinbonus.com"
+      }
+    }
+  </script>
 </head>
 
 <body>
-
-    <div class="container">
-
-        <div class="header">
-
-            <h1 id="pageTitle">本金收益计算器</h1>
-
-            <p id="pageSubtitle">
-                年化收益率与每日收益率实时双向换算
-            </p>
-
-        </div>
-
-
-        <!-- 输入区域 -->
-
-        <div class="card">
-
-            <div class="form-grid">
-
-                <!-- 本金 -->
-
-                <div class="form-group">
-
-                    <label>本金</label>
-
-                    <div class="input-box">
-
-                        <input type="number" id="principal" value="10000" min="0" step="0.01">
-
-                        <span class="unit">
-                            元
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-                <!-- 持有天数 -->
-
-                <div class="form-group">
-
-                    <label>持有天数</label>
-
-                    <div class="input-box">
-
-                        <input type="number" id="days" value="365" min="1" step="1">
-
-                        <span class="unit">
-                            天
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-                <!-- 年化 -->
-
-                <div class="form-group">
-
-                    <label>
-                        年化收益率
-                    </label>
-
-                    <div class="input-box">
-
-                        <input type="number" id="annualRate" value="3.5" min="0" step="0.000001">
-
-                        <span class="unit">
-                            %
-                        </span>
-
-                    </div>
-
-                    <div class="rate-tip">
-                        修改年化收益率会自动换算每日收益率
-                    </div>
-
-                </div>
-
-
-                <!-- 每日 -->
-
-                <div class="form-group">
-
-                    <label>
-                        每日收益率
-                    </label>
-
-                    <div class="input-box">
-
-                        <input type="number" id="dailyRate" value="0.009447" min="0" step="0.000001">
-
-                        <span class="unit">
-                            %
-                        </span>
-
-                    </div>
-
-                    <div class="rate-tip">
-                        修改每日收益率会自动反算年化收益率
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- 模式 -->
-
-            <div class="mode">
-
-                <div class="mode-title">
-                    收益计算方式
-                </div>
-
-                <div class="mode-buttons">
-
-                    <button id="simpleBtn" class="active" onclick="setMode('simple')">
-                        简单收益
-                    </button>
-
-                    <button id="compoundBtn" onclick="setMode('compound')">
-                        每日复利
-                    </button>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- 结果 -->
-
-        <div class="card">
-
-            <div class="results">
-
-                <div class="result-box">
-
-                    <div class="result-label">
-                        每日收益
-                    </div>
-
-                    <div class="result-value highlight" id="dailyProfit">
-                        ¥0.00
-                    </div>
-
-                </div>
-
-
-                <div class="result-box">
-
-                    <div class="result-label">
-                        每30天收益
-                    </div>
-
-                    <div class="result-value highlight" id="monthlyProfit">
-                        ¥0.00
-                    </div>
-
-                </div>
-
-
-                <div class="result-box">
-
-                    <div class="result-label">
-                        1年收益
-                    </div>
-
-                    <div class="result-value highlight" id="yearProfit">
-                        ¥0.00
-                    </div>
-
-                </div>
-
-
-                <div class="result-box">
-
-                    <div class="result-label">
-                        当前模式
-                    </div>
-
-                    <div class="result-value" id="modeText">
-                        简单收益
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div class="big-result">
-
-                <span>
-                    持有期预计收益
-                </span>
-
-                <strong id="totalProfit">
-                    ¥0.00
-                </strong>
-
-            </div>
-
-
-            <div class="big-result">
-
-                <span>
-                    最终本息合计
-                </span>
-
-                <strong id="finalAmount">
-                    ¥0.00
-                </strong>
-
-            </div>
-
-        </div>
-
-
-        <!-- 收益曲线 -->
-
-        <div class="card">
-
-            <h2>
-                收益增长曲线
-            </h2>
-
-            <div class="chart-container">
-
-                <canvas id="chart"></canvas>
-
-            </div>
-
-        </div>
-
-
-        <!-- 每月明细 -->
-
-        <div class="card">
-
-            <h2>
-                收益明细
-            </h2>
-
-            <div class="table-wrapper">
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-
-                            <th>时间</th>
-
-                            <th>期初本金</th>
-
-                            <th>本期收益</th>
-
-                            <th>累计收益</th>
-
-                            <th>本息合计</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody id="detailTable"></tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
-
-        <div class="tip">
-
-            简单收益模式：每日收益率按照初始本金计算。<br>
-
-            每日复利模式：每天产生的收益自动加入本金继续计算。<br>
-
-            一年按照 365 天计算，每月按照 30 天估算。
-
-        </div>
-
+  <!-- 顶部导航 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-link" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
+        <img src="favicon.svg" alt="KirinBonus Logo" class="brand-logo" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-name">
+            KirinBonus
+            <span class="brand-badge">工具箱</span>
+          </span>
+          <span class="brand-sub">多币种收益 · 汇率换算 · 迎新测算</span>
+        </span>
+      </a>
+
+      <!-- 实时汇率行情条（点击直达汇率换算工具） -->
+      <button type="button" class="header-fx-ticker" id="headerFxTicker" title="点击打开币种汇率换算与汇差损耗工具">
+        <span class="fx-dot is-fallback" id="headerFxDot"></span>
+        <span class="ticker-items">
+          <span id="tickerHkdCny">1 HKD ≈ -- CNY</span>
+          <span class="ticker-sep">|</span>
+          <span id="tickerUsdCny">1 USD ≈ -- CNY</span>
+          <span class="ticker-sep">|</span>
+          <span id="tickerUsdHkd">1 USD ≈ -- HKD</span>
+        </span>
+      </button>
+
+      <div class="header-actions">
+        <button type="button" class="btn" id="shareLinkBtn" title="复制当前工具及参数直达链接">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span class="btn-label-hide-sm">分享链接</span>
+        </button>
+        <button type="button" class="btn btn-icon" id="themeToggleBtn" aria-label="切换浅色或深色主题" title="切换主题">
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <a href="https://kirinbonus.com" target="_blank" rel="noopener" class="btn btn-site" id="headerSiteLink">
+          <span class="btn-label-hide-sm">返回 KirinBonus.com</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
     </div>
-
-
-    <script src="calculator-data.js"></script>
-    <script>
-
-        let mode = "simple";
-
-        let changingRate = false;
-
-        function applyConfig() {
-            const config = window.CALCULATOR_DATA || {};
-            const values = config.initialValues || {};
-
-            document.getElementById("pageTitle").textContent = config.title || "本金收益计算器";
-            document.getElementById("pageSubtitle").textContent = config.subtitle || "年化收益率与每日收益率实时双向换算";
-
-            document.getElementById("principal").value = values.principal ?? 10000;
-            document.getElementById("days").value = values.days ?? 365;
-            document.getElementById("annualRate").value = values.annualRate ?? 3.5;
-            document.getElementById("dailyRate").value = values.dailyRate ?? 0.009447;
-
-            mode = values.mode === "compound" ? "compound" : "simple";
-            setMode(mode);
-        }
-
-
-        /* =========================
-           模式切换
-        ========================= */
-
-        function setMode(newMode) {
-
-            mode = newMode;
-
-            document
-                .getElementById("simpleBtn")
-                .classList
-                .toggle(
-                    "active",
-                    mode === "simple"
-                );
-
-            document
-                .getElementById("compoundBtn")
-                .classList
-                .toggle(
-                    "active",
-                    mode === "compound"
-                );
-
-            document.getElementById(
-                "modeText"
-            ).textContent =
-                mode === "simple"
-                    ? "简单收益"
-                    : "每日复利";
-
-            /*
-             * 切换模式时重新按照当前年化率
-             * 计算每日收益率
-             */
-
-            syncDailyFromAnnual();
-
-            calculate();
-
-        }
-
-
-        /* =========================
-           年化 → 每日
-        ========================= */
-
-        function syncDailyFromAnnual() {
-
-            if (changingRate) return;
-
-            changingRate = true;
-
-            const annual =
-                parseFloat(
-                    document.getElementById(
-                        "annualRate"
-                    ).value
-                ) || 0;
-
-
-            let daily;
-
-
-            if (mode === "compound") {
-
-                /*
-                 * 每日复利：
-                 *
-                 * (1 + 年化率)^(1/365) - 1
-                 */
-
-                daily =
-                    (
-                        Math.pow(
-                            1 + annual / 100,
-                            1 / 365
-                        ) - 1
-                    ) * 100;
-
-            } else {
-
-                /*
-                 * 简单收益：
-                 *
-                 * 年化率 ÷ 365
-                 */
-
-                daily =
-                    annual / 365;
-
-            }
-
-
-            document.getElementById(
-                "dailyRate"
-            ).value =
-                formatRateInput(daily);
-
-
-            changingRate = false;
-
-        }
-
-
-        /* =========================
-           每日 → 年化
-        ========================= */
-
-        function syncAnnualFromDaily() {
-
-            if (changingRate) return;
-
-            changingRate = true;
-
-            const daily =
-                parseFloat(
-                    document.getElementById(
-                        "dailyRate"
-                    ).value
-                ) || 0;
-
-
-            let annual;
-
-
-            if (mode === "compound") {
-
-                /*
-                 * 每日复利反算年化：
-                 *
-                 * (1 + 每日率)^365 - 1
-                 */
-
-                annual =
-                    (
-                        Math.pow(
-                            1 + daily / 100,
-                            365
-                        ) - 1
-                    ) * 100;
-
-            } else {
-
-                /*
-                 * 简单收益：
-                 *
-                 * 每日率 × 365
-                 */
-
-                annual =
-                    daily * 365;
-
-            }
-
-
-            document.getElementById(
-                "annualRate"
-            ).value =
-                formatRateInput(annual);
-
-
-            changingRate = false;
-
-        }
-
-
-        /* =========================
-           利率显示精度
-        ========================= */
-
-        function formatRateInput(value) {
-
-            if (!isFinite(value)) {
-                return "0";
-            }
-
-            /*
-             * 最多显示 8 位小数
-             */
-
-            return Number(
-                value.toFixed(8)
-            );
-
-        }
-
-
-        /* =========================
-           金额格式
-        ========================= */
-
-        function money(value) {
-
-            return "¥" +
-                value.toLocaleString(
-                    "zh-CN",
-                    {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    }
-                );
-
-        }
-
-
-        /* =========================
-           主计算
-        ========================= */
-
-        function calculate() {
-
-            const principal =
-                parseFloat(
-                    document.getElementById(
-                        "principal"
-                    ).value
-                ) || 0;
-
-
-            const annual =
-                parseFloat(
-                    document.getElementById(
-                        "annualRate"
-                    ).value
-                ) || 0;
-
-
-            const daily =
-                parseFloat(
-                    document.getElementById(
-                        "dailyRate"
-                    ).value
-                ) || 0;
-
-
-            const days =
-                parseInt(
-                    document.getElementById(
-                        "days"
-                    ).value
-                ) || 0;
-
-
-            let finalAmount;
-            let totalProfit;
-
-
-            /* =========================
-               简单收益
-            ========================= */
-
-            if (mode === "simple") {
-
-                finalAmount =
-                    principal *
-                    (
-                        1 +
-                        daily / 100 * days
-                    );
-
-                totalProfit =
-                    finalAmount -
-                    principal;
-
-            }
-
-
-            /* =========================
-               每日复利
-            ========================= */
-
-            else {
-
-                finalAmount =
-                    principal *
-                    Math.pow(
-                        1 + daily / 100,
-                        days
-                    );
-
-                totalProfit =
-                    finalAmount -
-                    principal;
-
-            }
-
-
-            /* 每日收益 */
-
-            let dailyProfit;
-
-
-            if (mode === "simple") {
-
-                dailyProfit =
-                    principal *
-                    daily / 100;
-
-            } else {
-
-                dailyProfit =
-                    principal *
-                    daily / 100;
-
-            }
-
-
-            /* 30天收益 */
-
-            let monthlyProfit;
-
-
-            if (mode === "simple") {
-
-                monthlyProfit =
-                    principal *
-                    (
-                        Math.pow(
-                            1 + daily / 100,
-                            30
-                        ) - 1
-                    );
-
-                /*
-                 * 简单收益不能复利
-                 */
-
-                monthlyProfit =
-                    principal *
-                    daily / 100 *
-                    30;
-
-            } else {
-
-                monthlyProfit =
-                    principal *
-                    (
-                        Math.pow(
-                            1 + daily / 100,
-                            30
-                        ) - 1
-                    );
-
-            }
-
-
-            /* 一年收益 */
-
-            let yearProfit;
-
-
-            if (mode === "simple") {
-
-                yearProfit =
-                    principal *
-                    daily / 100 *
-                    365;
-
-            } else {
-
-                yearProfit =
-                    principal *
-                    (
-                        Math.pow(
-                            1 + daily / 100,
-                            365
-                        ) - 1
-                    );
-
-            }
-
-
-            document.getElementById(
-                "dailyProfit"
-            ).textContent =
-                money(dailyProfit);
-
-
-            document.getElementById(
-                "monthlyProfit"
-            ).textContent =
-                money(monthlyProfit);
-
-
-            document.getElementById(
-                "yearProfit"
-            ).textContent =
-                money(yearProfit);
-
-
-            document.getElementById(
-                "totalProfit"
-            ).textContent =
-                money(totalProfit);
-
-
-            document.getElementById(
-                "finalAmount"
-            ).textContent =
-                money(finalAmount);
-
-
-            drawChart(
-                principal,
-                daily,
-                days
-            );
-
-
-            createTable(
-                principal,
-                daily,
-                days
-            );
-
-        }
-
-
-        /* =========================
-           收益曲线
-        ========================= */
-
-        function drawChart(
-            principal,
-            daily,
-            days
-        ) {
-
-            const canvas =
-                document.getElementById(
-                    "chart"
-                );
-
-            const ctx =
-                canvas.getContext("2d");
-
-
-            const rect =
-                canvas.getBoundingClientRect();
-
-
-            const dpr =
-                window.devicePixelRatio || 1;
-
-
-            canvas.width =
-                rect.width * dpr;
-
-            canvas.height =
-                rect.height * dpr;
-
-
-            ctx.scale(
-                dpr,
-                dpr
-            );
-
-
-            const width =
-                rect.width;
-
-            const height =
-                rect.height;
-
-
-            ctx.clearRect(
-                0,
-                0,
-                width,
-                height
-            );
-
-
-            if (days <= 0) return;
-
-
-            const points = [];
-
-            const step =
-                Math.max(
-                    1,
-                    Math.ceil(days / 100)
-                );
-
-
-            for (
-                let day = 0;
-                day <= days;
-                day += step
-            ) {
-
-                let amount;
-
-
-                if (mode === "simple") {
-
-                    amount =
-                        principal *
-                        (
-                            1 +
-                            daily / 100 *
-                            day
-                        );
-
-                } else {
-
-                    amount =
-                        principal *
-                        Math.pow(
-                            1 + daily / 100,
-                            day
-                        );
-
-                }
-
-
-                points.push({
-                    day,
-                    amount
-                });
-
-            }
-
-
-            if (
-                points[points.length - 1].day
-                !== days
-            ) {
-
-                let amount;
-
-
-                if (mode === "simple") {
-
-                    amount =
-                        principal *
-                        (
-                            1 +
-                            daily / 100 *
-                            days
-                        );
-
-                } else {
-
-                    amount =
-                        principal *
-                        Math.pow(
-                            1 + daily / 100,
-                            days
-                        );
-
-                }
-
-
-                points.push({
-                    day: days,
-                    amount
-                });
-
-            }
-
-
-            const amounts =
-                points.map(
-                    p => p.amount
-                );
-
-
-            const min =
-                Math.min(...amounts);
-
-            const max =
-                Math.max(...amounts);
-
-
-            const padding = {
-                left: 70,
-                right: 20,
-                top: 20,
-                bottom: 45
-            };
-
-
-            const chartWidth =
-                width -
-                padding.left -
-                padding.right;
-
-
-            const chartHeight =
-                height -
-                padding.top -
-                padding.bottom;
-
-
-            /* 网格 */
-
-            ctx.strokeStyle =
-                "#e9edf3";
-
-            ctx.lineWidth = 1;
-
-
-            for (
-                let i = 0;
-                i <= 4;
-                i++
-            ) {
-
-                const y =
-                    padding.top +
-                    chartHeight *
-                    i / 4;
-
-
-                ctx.beginPath();
-
-                ctx.moveTo(
-                    padding.left,
-                    y
-                );
-
-                ctx.lineTo(
-                    width -
-                    padding.right,
-                    y
-                );
-
-                ctx.stroke();
-
-
-                const value =
-                    max -
-                    (
-                        max - min
-                    ) * i / 4;
-
-
-                ctx.fillStyle =
-                    "#888";
-
-                ctx.font =
-                    "12px Arial";
-
-                ctx.textAlign =
-                    "right";
-
-
-                ctx.fillText(
-                    money(value),
-                    padding.left - 8,
-                    y + 4
-                );
-
-            }
-
-
-            /* 曲线 */
-
-            ctx.beginPath();
-
-
-            points.forEach(
-                (point, index) => {
-
-                    const x =
-                        padding.left +
-                        chartWidth *
-                        point.day /
-                        days;
-
-
-                    const y =
-                        padding.top +
-                        chartHeight *
-                        (
-                            max -
-                            point.amount
-                        ) /
-                        (
-                            max -
-                            min || 1
-                        );
-
-
-                    if (index === 0) {
-
-                        ctx.moveTo(
-                            x,
-                            y
-                        );
-
-                    } else {
-
-                        ctx.lineTo(
-                            x,
-                            y
-                        );
-
-                    }
-
-                }
-            );
-
-
-            ctx.strokeStyle =
-                "#1677ff";
-
-            ctx.lineWidth = 3;
-
-            ctx.stroke();
-
-
-            /* X轴 */
-
-            ctx.fillStyle =
-                "#888";
-
-            ctx.font =
-                "12px Arial";
-
-            ctx.textAlign =
-                "center";
-
-
-            ctx.fillText(
-                "0天",
-                padding.left,
-                height - 15
-            );
-
-
-            ctx.fillText(
-                days + "天",
-                width - padding.right,
-                height - 15
-            );
-
-        }
-
-
-        /* =========================
-           明细表
-        ========================= */
-
-        function createTable(
-            principal,
-            daily,
-            days
-        ) {
-
-            const table =
-                document.getElementById(
-                    "detailTable"
-                );
-
-
-            table.innerHTML = "";
-
-
-            const months =
-                Math.ceil(
-                    days / 30
-                );
-
-
-            let previousAmount =
-                principal;
-
-
-            for (
-                let i = 1;
-                i <= months;
-                i++
-            ) {
-
-                const currentDay =
-                    Math.min(
-                        i * 30,
-                        days
-                    );
-
-
-                let amount;
-
-
-                if (mode === "simple") {
-
-                    amount =
-                        principal *
-                        (
-                            1 +
-                            daily / 100 *
-                            currentDay
-                        );
-
-                } else {
-
-                    amount =
-                        principal *
-                        Math.pow(
-                            1 + daily / 100,
-                            currentDay
-                        );
-
-                }
-
-
-                const periodProfit =
-                    amount -
-                    previousAmount;
-
-
-                const cumulative =
-                    amount -
-                    principal;
-
-
-                const tr =
-                    document.createElement(
-                        "tr"
-                    );
-
-
-                tr.innerHTML = `
-
-            <td>
-                第 ${i} 个月
-                （${currentDay}天）
-            </td>
-
-            <td>
-                ${money(previousAmount)}
-            </td>
-
-            <td>
-                ${money(periodProfit)}
-            </td>
-
-            <td>
-                ${money(cumulative)}
-            </td>
-
-            <td>
-                ${money(amount)}
-            </td>
-
-        `;
-
-
-                table.appendChild(tr);
-
-
-                previousAmount =
-                    amount;
-
-
-                if (
-                    currentDay >= days
-                ) {
-                    break;
-                }
-
-            }
-
-        }
-
-
-        /* =========================
-           年化利率输入
-        ========================= */
-
-        document
-            .getElementById("annualRate")
-            .addEventListener(
-                "input",
-                function () {
-
-                    if (!changingRate) {
-
-                        syncDailyFromAnnual();
-
-                    }
-
-                    calculate();
-
-                }
-            );
-
-
-        /* =========================
-           每日收益率输入
-        ========================= */
-
-        document
-            .getElementById("dailyRate")
-            .addEventListener(
-                "input",
-                function () {
-
-                    if (!changingRate) {
-
-                        syncAnnualFromDaily();
-
-                    }
-
-                    calculate();
-
-                }
-            );
-
-
-        /* =========================
-           其他输入
-        ========================= */
-
-        document
-            .getElementById("principal")
-            .addEventListener(
-                "input",
-                calculate
-            );
-
-
-        document
-            .getElementById("days")
-            .addEventListener(
-                "input",
-                calculate
-            );
-
-
-        /* =========================
-           窗口变化
-        ========================= */
-
-        window.addEventListener(
-            "resize",
-            calculate
-        );
-
-
-        /* =========================
-           初始化
-        ========================= */
-
-        applyConfig();
-
-    </script>
-
+  </header>
+
+  <!-- 工具标签导航 -->
+  <nav class="tool-nav-wrap" aria-label="投资计算工具切换">
+    <div class="tool-nav" role="tablist">
+      <button type="button" class="tool-tab active" role="tab" aria-selected="true" data-tool="yield">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        本金收益
+      </button>
+      <button type="button" class="tool-tab" role="tab" aria-selected="false" data-tool="payconnect">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg>
+        跨境支付通
+        <span class="tab-tag">比价</span>
+      </button>
+      <button type="button" class="tool-tab" role="tab" aria-selected="false" data-tool="fx">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        汇率换算
+        <span class="tab-tag">实时</span>
+      </button>
+      <button type="button" class="tool-tab" role="tab" aria-selected="false" data-tool="bonus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        加息券/迎新
+      </button>
+      <button type="button" class="tool-tab" role="tab" aria-selected="false" data-tool="dca">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        定投复利
+      </button>
+      <button type="button" class="tool-tab" role="tab" aria-selected="false" data-tool="goal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        目标反推
+      </button>
+      <button type="button" class="tool-tab" role="tab" aria-selected="false" data-tool="compare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16" y1="3" x2="16" y2="21"/><line x1="8" y1="3" x2="8" y2="21"/><polyline points="4 17 8 21 12 17"/><polyline points="12 7 16 3 20 7"/></svg>
+        跨币种对比
+      </button>
+      <button type="button" class="tool-tab" role="tab" aria-selected="false" data-tool="dividend">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        真实年化/股息
+      </button>
+    </div>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="page-shell">
+
+    <!-- ================================================================
+         工具 1：本金收益计算器
+         ================================================================ -->
+    <section class="tool-panel active" id="panel-yield" role="tabpanel">
+      <div class="tool-intro">
+        <div>
+          <h1>本金收益计算器</h1>
+          <p>年化收益率与每日收益率实时双向换算，内置实时币种汇率折算与单利/复利对比。</p>
+        </div>
+        <div class="preset-row" id="y_presets"></div>
+      </div>
+
+      <div class="workspace">
+        <!-- 左侧输入栏 -->
+        <div class="card sticky-col">
+          <div class="card-header">
+            <h2 class="card-title">参数设置</h2>
+            <span class="badge badge-primary">实时换算</span>
+          </div>
+
+          <div class="form-stack">
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="y_currency">计息币种</label>
+                <select id="y_currency" class="select-control"></select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="y_convertTo">折合显示币种</label>
+                <select id="y_convertTo" class="select-control"></select>
+              </div>
+            </div>
+
+            <div class="fx-convert-bar" id="y_fxConvertBar">
+              <span class="fx-convert-label">
+                <span id="y_fxBarRate">1 HKD = -- CNY</span>
+              </span>
+              <span class="fx-convert-val" id="y_fxBarPrincipal">本金折合 --</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="y_principal">投入本金</label>
+              <div class="input-wrap">
+                <span class="input-prefix" id="y_principalPrefix">HK$</span>
+                <input type="number" id="y_principal" class="input-control has-prefix-lg" min="0" step="100" value="10000">
+              </div>
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" data-y-principal="10000">1万</button>
+                <button type="button" class="quick-pill" data-y-principal="50000">5万</button>
+                <button type="button" class="quick-pill" data-y-principal="100000">10万</button>
+                <button type="button" class="quick-pill" data-y-principal="500000">50万</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="y_days">持有天数</label>
+              <div class="input-wrap">
+                <input type="number" id="y_days" class="input-control has-suffix" min="1" max="36500" step="1" value="7">
+                <span class="input-suffix">天</span>
+              </div>
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" data-y-days="7">7天</button>
+                <button type="button" class="quick-pill" data-y-days="14">14天</button>
+                <button type="button" class="quick-pill" data-y-days="30">30天</button>
+                <button type="button" class="quick-pill" data-y-days="90">90天</button>
+                <button type="button" class="quick-pill" data-y-days="180">180天</button>
+                <button type="button" class="quick-pill" data-y-days="365">365天</button>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="y_annualRate">年化收益率</label>
+                <div class="input-wrap">
+                  <input type="number" id="y_annualRate" class="input-control has-suffix" min="0" step="0.01" value="20">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="y_dailyRate">每日收益率</label>
+                <div class="input-wrap">
+                  <input type="number" id="y_dailyRate" class="input-control has-suffix" min="0" step="0.0001" value="0.05479452">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+            </div>
+            <div class="field-hint" id="y_rateFormulaTip">当前简单换算：日利率 = 年化 ÷ 365</div>
+
+            <div class="form-divider"></div>
+
+            <div class="field">
+              <span class="field-label">收益计算方式</span>
+              <div class="segmented">
+                <button type="button" id="y_simpleBtn" class="active">简单收益</button>
+                <button type="button" id="y_compoundBtn">每日复利</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">
+                年计息天数基准
+                <span class="field-hint" style="font-weight:400">港币常365 / 美元常360</span>
+              </span>
+              <div class="segmented">
+                <button type="button" id="y_basis365Btn" class="active">365 天 / 年</button>
+                <button type="button" id="y_basis360Btn">360 天 / 年</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn" id="y_copySummary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              复制测算结果摘要
+            </button>
+          </div>
+        </div>
+
+        <!-- 右侧结果区 -->
+        <div class="workspace-stack">
+          <div class="hero-banner">
+            <div class="hero-grid">
+              <div>
+                <div class="hero-metric-label">
+                  持有期预计收益
+                  <span class="hero-fx-pill" id="y_totalReturnBadge">区间回报 0.00%</span>
+                </div>
+                <div class="hero-metric-value is-gold" id="y_totalProfit">+HK$0.00</div>
+                <div class="hero-metric-sub">
+                  <span class="hero-fx-pill" id="y_totalProfitFx">≈ ¥0.00 CNY</span>
+                </div>
+              </div>
+              <div>
+                <div class="hero-metric-label">最终本息合计</div>
+                <div class="hero-metric-value" id="y_finalAmount">HK$0.00</div>
+                <div class="hero-metric-sub">
+                  <span class="hero-fx-pill" id="y_finalAmountFx">≈ ¥0.00 CNY</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">首日收益</div>
+              <div class="kpi-value is-primary" id="y_dailyProfit">--</div>
+              <div class="kpi-sub" id="y_dailyProfitSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">每 30 天收益</div>
+              <div class="kpi-value is-primary" id="y_monthlyProfit">--</div>
+              <div class="kpi-sub" id="y_monthlyProfitSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">1 基准年收益</div>
+              <div class="kpi-value is-success" id="y_yearProfit">--</div>
+              <div class="kpi-sub" id="y_yearProfitSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">每万元日收益（万份）</div>
+              <div class="kpi-value" id="y_per10kDaily">--</div>
+              <div class="kpi-sub" id="y_apySub">--</div>
+            </div>
+          </div>
+
+          <div class="callout callout-amber" id="y_diffCallout" style="display:none"></div>
+
+          <!-- 曲线图 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">收益增长曲线与复利对照</h2>
+                <div class="card-subtitle">鼠标移入或手指拖动可查看每一节点明细及折合币种</div>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#2563eb"></span>当前模式</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>对照模式</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#94a3b8"></span>初始本金</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="y_chart"></canvas>
+            </div>
+          </div>
+
+          <!-- 明细表 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">收益明细表</h2>
+                <div class="card-subtitle" id="y_tableNote">--</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <div class="segmented" style="width:auto">
+                  <button type="button" id="y_tblDay">按日</button>
+                  <button type="button" id="y_tblMonth">按月</button>
+                  <button type="button" id="y_tblYear">按年</button>
+                </div>
+                <button type="button" class="btn btn-sm" id="y_exportCsv">导出 CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll data-table-capped">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>时间</th>
+                    <th>期初余额</th>
+                    <th>本期收益</th>
+                    <th>累计收益</th>
+                    <th>本息合计</th>
+                    <th id="y_thFx">折合 CNY</th>
+                  </tr>
+                </thead>
+                <tbody id="y_detailTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         工具 8：跨境支付通 · 内地银行换港币/美元汇率对比
+         ================================================================ -->
+    <section class="tool-panel" id="panel-payconnect" role="tabpanel">
+      <div class="tool-intro">
+        <div>
+          <h1>跨境支付通 · 内地银行换汇比价榜</h1>
+          <p>聚合农行 / 招行 / 中行 / 建行 / 工行官方外汇牌价，按「现汇卖出价」实时排序，一眼看清哪家换港币汇往香港最划算。</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="pc_refreshBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          刷新各行牌价
+        </button>
+      </div>
+
+      <div class="workspace-stack">
+        <!-- 状态与控制栏 -->
+        <div class="card">
+          <div class="fx-rate-status" style="margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="fx-dot is-fallback" id="pc_statusDot"></span>
+              <span class="badge badge-amber" id="pc_statusBadge">官方快照参考</span>
+              <span id="pc_statusText" style="color:var(--text-muted)">--</span>
+            </div>
+            <button type="button" class="btn btn-sm" id="pc_exportCsv">导出比价 CSV</button>
+          </div>
+
+          <div class="pc-controls-bar">
+            <div class="field">
+              <span class="field-label">对比币种（人民币购买）</span>
+              <div class="segmented" style="min-width:190px">
+                <button type="button" id="pc_curHkdBtn" class="active">港币 HKD</button>
+                <button type="button" id="pc_curUsdBtn">美元 USD</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">测算方向</span>
+              <div class="segmented" style="min-width:250px">
+                <button type="button" id="pc_modeBuyBtn" class="active">按到账外币算人民币</button>
+                <button type="button" id="pc_modeSpendBtn">按人民币算到账外币</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="pc_amount" id="pc_amountLabel">目标到账港币金额</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <div class="input-wrap" style="flex:1;min-width:150px">
+                  <span class="input-prefix" id="pc_amountPrefix">HK$</span>
+                  <input type="number" id="pc_amount" class="input-control has-prefix-lg" min="0" step="1000" value="10000">
+                </div>
+                <div class="quick-pills" style="margin:0">
+                  <button type="button" class="quick-pill" data-pc-amount="5000">5千</button>
+                  <button type="button" class="quick-pill" data-pc-amount="10000">1万</button>
+                  <button type="button" class="quick-pill" data-pc-amount="50000">5万</button>
+                  <button type="button" class="quick-pill" data-pc-amount="100000">10万</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 最优银行横幅 -->
+        <div class="hero-banner">
+          <div class="hero-grid">
+            <div>
+              <div class="hero-metric-label">
+                当前牌价最优银行
+                <span class="hero-fx-pill">现汇卖出价最低</span>
+              </div>
+              <div class="hero-metric-value is-gold" id="pc_bestBankName">--</div>
+              <div class="hero-metric-sub" id="pc_bestBankRate">--</div>
+            </div>
+            <div>
+              <div class="hero-metric-label" id="pc_bestOutcomeLabel">换 HK$10,000 最少支付</div>
+              <div class="hero-metric-value" id="pc_bestOutcomeVal">--</div>
+              <div class="hero-metric-sub" id="pc_bestOutcomeSub">--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 辅助 KPI -->
+        <div class="kpi-grid kpi-grid-3">
+          <div class="kpi-card">
+            <div class="kpi-label">最优价较国际中间价</div>
+            <div class="kpi-value is-primary" id="pc_spreadVsMid">--</div>
+            <div class="kpi-sub" id="pc_spreadVsMidSub">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">各行最高最低点差</div>
+            <div class="kpi-value is-amber" id="pc_spreadBps">--</div>
+            <div class="kpi-sub" id="pc_spreadBpsSub">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">跨境支付通汇款费用</div>
+            <div class="kpi-value is-success">试点免手续费</div>
+            <div class="kpi-sub">占每人每年 5 万美元便利化额度</div>
+          </div>
+        </div>
+
+        <!-- 核心排行榜表格 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">内地参与银行汇率对比排行榜</h2>
+              <div class="card-subtitle">可直接在“现汇卖出价”输入框修改为手机银行 App 实际锁定汇率（自动本地保存并重新排名）</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>银行 / 数据来源</th>
+                  <th>现汇卖出价 (每100)</th>
+                  <th>现汇买入价</th>
+                  <th id="pc_thResult">需付人民币</th>
+                  <th>较最优行差额</th>
+                  <th>点差 / 较中间价</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="pc_tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 价差可视化图 + 添加扩容银行 -->
+        <div class="form-row-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">各行价格优势可视化</h2>
+                <div class="card-subtitle">条越长代表卖出价越低、换汇越划算（已放大微小数点差）</div>
+              </div>
+            </div>
+            <div class="chart-wrap chart-sm">
+              <canvas id="pc_chart"></canvas>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:14px">
+            <div>
+              <h2 class="card-title">补充其他扩容银行 App 报价</h2>
+              <div class="card-subtitle" style="margin-top:3px">例如兴业、平安、中信、浦发、宁波银行等，添加后自动参与排名并保存在浏览器本地</div>
+            </div>
+            <div class="pc-add-row">
+              <input type="text" id="pc_customBankName" class="input-control" style="flex:1.2;min-width:130px" placeholder="银行名称（如 兴业银行）">
+              <input type="number" id="pc_customBankRate" class="input-control" style="flex:1;min-width:110px" min="0" step="0.001" placeholder="每100卖出价">
+              <button type="button" class="btn btn-primary" id="pc_addBankBtn" style="height:36px">加入对比</button>
+            </div>
+            <div class="callout callout-amber" style="margin-top:auto">
+              <strong>跨境支付通实操避坑提示：</strong><br>
+              1. <strong>看准「现汇卖出价」：</strong>人民币买港币汇香港（南向）时，数值越低越省钱；不要看成买入价或现钞价。<br>
+              2. <strong>牌价 ≠ 最终成交价：</strong>部分银行 App 结售汇存在客户等级折扣或限时点差优惠，下单前建议核对确认页锁定汇率。<br>
+              3. <strong>交行接口说明：</strong>交通银行官网启用了旧版 TLS 重协商策略，默认云函数无法直连，可在上表直接填入交行 App 实时报价参与排名。<br>
+              4. <strong>反向换汇思路：</strong>跨境支付通也支持「人民币汇出、香港账户人民币入账」，大额时可对比香港数字银行/券商的港币兑换价择优操作。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         工具 2：币种汇率换算 & 汇差损耗
+         ================================================================ -->
+    <section class="tool-panel" id="panel-fx" role="tabpanel">
+      <div class="tool-intro">
+        <div>
+          <h1>币种汇率换算与汇差损耗</h1>
+          <p>覆盖港币 / 美元 / 人民币 / 澳门元等常用币种，实时拉取参考汇率并支持银行实际成交价点差计算。</p>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="preset-chip" data-fx-pair="HKD-CNY">HKD → CNY</button>
+          <button type="button" class="preset-chip" data-fx-pair="USD-CNY">USD → CNY</button>
+          <button type="button" class="preset-chip" data-fx-pair="USD-HKD">USD → HKD</button>
+          <button type="button" class="preset-chip" data-fx-pair="HKD-MOP">HKD → MOP</button>
+          <button type="button" class="preset-chip" data-fx-pair="CNY-HKD">CNY → HKD</button>
+          <button type="button" class="preset-chip active" data-tool="payconnect">跨境支付通比价 →</button>
+        </div>
+      </div>
+
+      <div class="workspace-stack">
+        <!-- 主换算卡片 -->
+        <div class="card">
+          <div class="fx-rate-status" style="margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="fx-dot is-fallback" id="fx_statusDot"></span>
+              <span class="badge badge-amber" id="fx_statusBadge">离线默认参考</span>
+              <span id="fx_statusText" style="color:var(--text-muted)">--</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="fx_refreshBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              刷新汇率
+            </button>
+          </div>
+
+          <div class="fx-pair-box">
+            <div class="fx-big-box">
+              <div class="fx-big-top">
+                <span style="font-size:12px;color:var(--text-muted);font-weight:600">持有 / 卖出币种</span>
+                <select id="fx_fromCurrency" class="fx-big-select"></select>
+              </div>
+              <input type="number" id="fx_fromAmount" class="fx-big-input" min="0" step="100" value="10000" aria-label="卖出金额">
+              <div class="quick-pills" style="margin-top:8px">
+                <button type="button" class="quick-pill" data-fx-amount="1000">1,000</button>
+                <button type="button" class="quick-pill" data-fx-amount="10000">10,000</button>
+                <button type="button" class="quick-pill" data-fx-amount="50000">50,000</button>
+                <button type="button" class="quick-pill" data-fx-amount="100000">100,000</button>
+              </div>
+            </div>
+
+            <button type="button" class="fx-swap-btn" id="fx_swapBtn" title="互换币种" aria-label="互换币种">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+
+            <div class="fx-big-box">
+              <div class="fx-big-top">
+                <span style="font-size:12px;color:var(--text-muted);font-weight:600">兑换 / 买入币种（参考中间价）</span>
+                <select id="fx_toCurrency" class="fx-big-select"></select>
+              </div>
+              <input type="number" id="fx_toAmount" class="fx-big-input" min="0" step="100" value="0" aria-label="买入金额">
+              <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-muted)" class="tabular">
+                <strong style="color:var(--primary)" id="fx_midPairText">1 HKD = -- CNY</strong>
+                <span id="fx_invPairText">1 CNY = -- HKD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 银行/汇款平台实际汇差损耗对比 -->
+        <div class="workspace">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">银行 / 平台汇差损耗测算</h2>
+              <button type="button" class="btn btn-sm" id="fx_resetRateBtn">重置为中间价</button>
+            </div>
+            <div class="form-stack">
+              <div class="field">
+                <label class="field-label" for="fx_customRate">实际成交汇率（可选）</label>
+                <input type="number" id="fx_customRate" class="input-control" min="0" step="0.0001" placeholder="输入银行现汇卖出价或汇款平台汇率">
+                <span class="field-hint" id="fx_customRateHint">--</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="fx_transferFee">固定手续费 / 电汇费（可选）</label>
+                <div class="input-wrap">
+                  <input type="number" id="fx_transferFee" class="input-control has-suffix-lg" min="0" step="1" value="0">
+                  <span class="input-suffix" id="fx_feeUnit">HKD</span>
+                </div>
+                <span class="field-hint">例如熊猫速汇手续费、跨境电汇电报费等</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="workspace-stack">
+            <div class="kpi-grid kpi-grid-3">
+              <div class="kpi-card">
+                <div class="kpi-label">实际预计到账</div>
+                <div class="kpi-value is-primary" id="fx_actualReceive">--</div>
+                <div class="kpi-sub" id="fx_actualRateSub">--</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">汇差 + 手续费损耗</div>
+                <div class="kpi-value" id="fx_spreadCost">--</div>
+                <div class="kpi-sub" id="fx_spreadPct">--</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">折合原币损耗</div>
+                <div class="kpi-value" id="fx_lossInFrom">--</div>
+                <div class="kpi-sub" id="fx_feeDisplay">--</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">常用金额快速对照</h2>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>兑换金额</th>
+                      <th>中间价参考</th>
+                      <th>实际到账</th>
+                      <th>差额</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fx_quickTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 多币种速览 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">多币种实时速览看板</h2>
+              <div class="card-subtitle">点击任意币种卡片，快速切换为上方目标兑换币种</div>
+            </div>
+          </div>
+          <div class="fx-board-grid" id="fx_boardGrid"></div>
+        </div>
+
+        <!-- 交叉汇率矩阵 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">常用货币交叉汇率矩阵</h2>
+              <div class="card-subtitle">行代表 1 单位源币种，列代表可兑换的目标币种数量</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table matrix-table">
+              <thead id="fx_matrixHead"></thead>
+              <tbody id="fx_matrixBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         工具 3：加息券与迎新综合年化
+         ================================================================ -->
+    <section class="tool-panel" id="panel-bonus" role="tabpanel">
+      <div class="tool-intro">
+        <div>
+          <h1>加息券与迎新综合年化计算器</h1>
+          <p>真实还原银行/券商“限额、限时加息券 + 迎新现金返现 - 汇款手续费”后的综合年化收益率。</p>
+        </div>
+        <div class="preset-row" id="b_presets"></div>
+      </div>
+
+      <div class="workspace">
+        <div class="card sticky-col">
+          <div class="card-header">
+            <h2 class="card-title">活动条件输入</h2>
+            <span class="badge badge-amber">迎新专用</span>
+          </div>
+          <div class="form-stack">
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="b_currency">活动币种</label>
+                <select id="b_currency" class="select-control"></select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="b_convertTo">折合币种</label>
+                <select id="b_convertTo" class="select-control"></select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="b_principal">实际存入本金</label>
+                <div class="input-wrap">
+                  <span class="input-prefix b-cur-sym">HK$</span>
+                  <input type="number" id="b_principal" class="input-control has-prefix-lg" min="0" step="1000">
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="b_holdDays">资金锁定/持有天数</label>
+                <div class="input-wrap">
+                  <input type="number" id="b_holdDays" class="input-control has-suffix" min="1" step="1">
+                  <span class="input-suffix">天</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="b_baseRate">基础存款年化</label>
+                <div class="input-wrap">
+                  <input type="number" id="b_baseRate" class="input-control has-suffix" min="0" step="0.01">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="b_boostRate">额外加息券幅度</label>
+                <div class="input-wrap">
+                  <input type="number" id="b_boostRate" class="input-control has-suffix" min="0" step="0.01">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="b_boostCap">加息上限金额</label>
+                <div class="input-wrap">
+                  <span class="input-prefix b-cur-sym">HK$</span>
+                  <input type="number" id="b_boostCap" class="input-control has-prefix-lg" min="0" step="1000">
+                </div>
+                <span class="field-hint">填 0 表示不设上限</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="b_boostDays">加息有效天数</label>
+                <div class="input-wrap">
+                  <input type="number" id="b_boostDays" class="input-control has-suffix" min="0" step="1">
+                  <span class="input-suffix">天</span>
+                </div>
+                <span class="field-hint">填 0 表示覆盖全周期</span>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="b_cashBonus">迎新返现 / 现金奖</label>
+                <div class="input-wrap">
+                  <span class="input-prefix b-cur-sym">HK$</span>
+                  <input type="number" id="b_cashBonus" class="input-control has-prefix-lg" min="0" step="10">
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="b_fee">电汇 / 磨损费用</label>
+                <div class="input-wrap">
+                  <span class="input-prefix b-cur-sym">HK$</span>
+                  <input type="number" id="b_fee" class="input-control has-prefix-lg" min="0" step="5">
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">计息天数基准</span>
+              <div class="segmented">
+                <button type="button" id="b_basis365" class="active">365 天 / 年</button>
+                <button type="button" id="b_basis360">360 天 / 年</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-stack">
+          <div class="hero-banner">
+            <div class="hero-grid">
+              <div>
+                <div class="hero-metric-label">实际综合年化（APR）</div>
+                <div class="hero-metric-value is-gold" id="b_effectiveApr">0.00%</div>
+                <div class="hero-metric-sub" id="b_effectiveApySub">--</div>
+              </div>
+              <div>
+                <div class="hero-metric-label">活动总净收益（已扣费）</div>
+                <div class="hero-metric-value" id="b_netProfit">+HK$0.00</div>
+                <div class="hero-metric-sub" id="b_netProfitSub">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">基础利息</div>
+              <div class="kpi-value" id="b_baseInterest">--</div>
+              <div class="kpi-sub" id="b_baseInterestSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">加息券奖励</div>
+              <div class="kpi-value is-amber" id="b_boostInterest">--</div>
+              <div class="kpi-sub" id="b_boostInterestSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">迎新现金返现</div>
+              <div class="kpi-value is-success" id="b_cashBonusVal">--</div>
+              <div class="kpi-sub" id="b_cashBonusSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">到期本息总到账</div>
+              <div class="kpi-value is-primary" id="b_finalAmount">--</div>
+              <div class="kpi-sub" id="b_finalAmountSub">--</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">总收益构成拆解</h2>
+            <div class="stacked-bar-wrap">
+              <div class="stacked-bar">
+                <div id="b_segBase" style="background:#2563eb;width:33%"></div>
+                <div id="b_segBoost" style="background:#f59e0b;width:33%"></div>
+                <div id="b_segCash" style="background:#10b981;width:34%"></div>
+              </div>
+              <div class="bar-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#2563eb"></span><span id="b_legBase">基础利息</span></span>
+                <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span><span id="b_legBoost">加息券收益</span></span>
+                <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span><span id="b_legCash">现金返现</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout" id="b_insightCallout">--</div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">不同本金档位综合年化对比</h2>
+                <div class="card-subtitle">辅助判断“只存到加息上限”还是“超额存入”更划算</div>
+              </div>
+            </div>
+            <div class="chart-wrap chart-sm">
+              <canvas id="b_chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         工具 4：定投复利计算器
+         ================================================================ -->
+    <section class="tool-panel" id="panel-dca" role="tabpanel">
+      <div class="tool-intro">
+        <div>
+          <h1>定投复利计算器</h1>
+          <p>适合美股 ETF、港股红利基金及长期储蓄规划，支持管理费扣除与通胀真实购买力折算。</p>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="card sticky-col">
+          <div class="card-header">
+            <h2 class="card-title">定投参数</h2>
+          </div>
+          <div class="form-stack">
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="d_currency">投资币种</label>
+                <select id="d_currency" class="select-control"></select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="d_convertTo">折合币种</label>
+                <select id="d_convertTo" class="select-control"></select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="d_initial">初始本金</label>
+              <div class="input-wrap">
+                <span class="input-prefix d-cur-sym">$</span>
+                <input type="number" id="d_initial" class="input-control has-prefix-lg" min="0" step="500">
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="d_contribution">每期定投金额</label>
+                <div class="input-wrap">
+                  <span class="input-prefix d-cur-sym">$</span>
+                  <input type="number" id="d_contribution" class="input-control has-prefix-lg" min="0" step="50">
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="d_freq">定投频率</label>
+                <select id="d_freq" class="select-control">
+                  <option value="12">每月一次</option>
+                  <option value="26">每双周一次</option>
+                  <option value="52">每周一次</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="d_years">投资年限</label>
+                <div class="input-wrap">
+                  <input type="number" id="d_years" class="input-control has-suffix" min="1" max="60" step="1">
+                  <span class="input-suffix">年</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="d_annualRate">预期年化收益率</label>
+                <div class="input-wrap">
+                  <input type="number" id="d_annualRate" class="input-control has-suffix" min="-20" max="100" step="0.1">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="d_feeRate">年化费率/管理费</label>
+                <div class="input-wrap">
+                  <input type="number" id="d_feeRate" class="input-control has-suffix" min="0" max="10" step="0.05">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="d_inflationRate">预期年通胀率</label>
+                <div class="input-wrap">
+                  <input type="number" id="d_inflationRate" class="input-control has-suffix" min="0" max="30" step="0.1">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-stack">
+          <div class="hero-banner">
+            <div class="hero-grid">
+              <div>
+                <div class="hero-metric-label">期末总资产（名义价值）</div>
+                <div class="hero-metric-value" id="d_balance">$0.00</div>
+                <div class="hero-metric-sub" id="d_balanceFx">--</div>
+              </div>
+              <div>
+                <div class="hero-metric-label">累计复利总收益</div>
+                <div class="hero-metric-value is-gold" id="d_totalProfit">+$0.00</div>
+                <div class="hero-metric-sub" id="d_returnPct">--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-3">
+            <div class="kpi-card">
+              <div class="kpi-label">累计投入本金</div>
+              <div class="kpi-value" id="d_totalInvested">--</div>
+              <div class="kpi-sub" id="d_periodsSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">真实购买力（扣通胀）</div>
+              <div class="kpi-value is-success" id="d_realBalance">--</div>
+              <div class="kpi-sub" id="d_realBalanceSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">退休可持续年提取</div>
+              <div class="kpi-value is-primary" id="d_annualPassive">--</div>
+              <div class="kpi-sub" id="d_monthlyPassive">--</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">资产复利增长曲线</h2>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#2563eb"></span>期末总资产</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>扣通胀真实值</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#94a3b8"></span>累计本金</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="d_chart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">年化收益率敏感性对比</h2>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>假设年化</th>
+                    <th>累计收益</th>
+                    <th>期末总资产</th>
+                    <th id="d_sensFxTh">折合 CNY</th>
+                  </tr>
+                </thead>
+                <tbody id="d_sensitivityBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">年度复利明细</h2>
+              <button type="button" class="btn btn-sm" id="d_exportCsv">导出 CSV</button>
+            </div>
+            <div class="table-scroll data-table-capped">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>年份</th>
+                    <th>累计投入</th>
+                    <th>当年收益</th>
+                    <th>累计收益</th>
+                    <th>期末总资产</th>
+                  </tr>
+                </thead>
+                <tbody id="d_detailBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         工具 5：目标反推计算器
+         ================================================================ -->
+    <section class="tool-panel" id="panel-goal" role="tabpanel">
+      <div class="tool-intro">
+        <div>
+          <h1>投资目标反推计算器</h1>
+          <p>一键反推达成第一个 100 万需要每月存多少、存多少年，或需要达到怎样的年化收益率。</p>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="card sticky-col">
+          <div class="card-header">
+            <h2 class="card-title">反推目标设置</h2>
+          </div>
+          <div class="form-stack">
+            <div class="field">
+              <span class="field-label">我要反推</span>
+              <div class="segmented">
+                <button type="button" id="g_modeMonthly" class="active">每月定投</button>
+                <button type="button" id="g_modeYears">所需年限</button>
+                <button type="button" id="g_modeRate">所需年化</button>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label class="field-label" for="g_currency">币种</label>
+                <select id="g_currency" class="select-control"></select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="g_convertTo">折合币种</label>
+                <select id="g_convertTo" class="select-control"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="g_target">目标总金额</label>
+              <div class="input-wrap">
+                <span class="input-prefix g-cur-sym">HK$</span>
+                <input type="number" id="g_target" class="input-control has-prefix-lg" min="1" step="10000">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="g_initial">现有初始资金</label>
+              <div class="input-wrap">
+                <span class="input-prefix g-cur-sym">HK$</span>
+                <input type="number" id="g_initial" class="input-control has-prefix-lg" min="0" step="1000">
+              </div>
+            </div>
+
+            <div class="field" id="g_monthlyField">
+              <label class="field-label" for="g_monthly">每月定投金额</label>
+              <div class="input-wrap">
+                <span class="input-prefix g-cur-sym">HK$</span>
+                <input type="number" id="g_monthly" class="input-control has-prefix-lg" min="0" step="100">
+              </div>
+            </div>
+
+            <div class="field" id="g_yearsField">
+              <label class="field-label" for="g_years">计划投资年限</label>
+              <div class="input-wrap">
+                <input type="number" id="g_years" class="input-control has-suffix" min="0.5" max="60" step="0.5">
+                <span class="input-suffix">年</span>
+              </div>
+            </div>
+
+            <div class="field" id="g_rateField">
+              <label class="field-label" for="g_annualRate">预期年化收益率</label>
+              <div class="input-wrap">
+                <input type="number" id="g_annualRate" class="input-control has-suffix" min="-20" max="100" step="0.1">
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-stack">
+          <div class="hero-banner">
+            <div class="hero-grid">
+              <div>
+                <div class="hero-metric-label" id="g_heroLabel">达成目标每月需定投</div>
+                <div class="hero-metric-value is-gold" id="g_heroValue">--</div>
+                <div class="hero-metric-sub" id="g_heroSub">--</div>
+              </div>
+              <div>
+                <div class="hero-metric-label">目标金额</div>
+                <div class="hero-metric-value" id="g_heroTargetVal">--</div>
+                <div class="hero-metric-sub" id="g_heroTargetSub">--</div>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="g_progressFill" style="width:10%"></div>
+            </div>
+            <div style="margin-top:6px;font-size:12px;color:rgba(255,255,255,0.8)" id="g_progressText">--</div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-3">
+            <div class="kpi-card">
+              <div class="kpi-label">预计累计本金</div>
+              <div class="kpi-value" id="g_totalInvested">--</div>
+              <div class="kpi-sub" id="g_totalInvestedSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">预计复利收益</div>
+              <div class="kpi-value is-success" id="g_totalProfit">--</div>
+              <div class="kpi-sub" id="g_totalProfitSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">72 法则翻倍参考</div>
+              <div class="kpi-value is-primary" id="g_rule72">--</div>
+              <div class="kpi-sub" id="g_rule72Sub">--</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">达成目标路径曲线</h2>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#2563eb"></span>预计资产</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#94a3b8"></span>累计本金</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>目标线</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="g_chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         工具 6：跨币种投资方案对比
+         ================================================================ -->
+    <section class="tool-panel" id="panel-compare" role="tabpanel">
+      <div class="tool-intro">
+        <div>
+          <h1>跨币种投资方案对比</h1>
+          <p>同时对比港币、美元、人民币等不同方案，计入返现奖励与电汇费用，自动按实时汇率统一折算。</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <label for="c_baseCurrency" style="font-size:13px;font-weight:600;color:var(--text-secondary)">统一折算为</label>
+          <select id="c_baseCurrency" class="select-control" style="width:170px"></select>
+        </div>
+      </div>
+
+      <div class="workspace-stack">
+        <div class="compare-inputs-grid" id="c_plansGrid"></div>
+
+        <div class="callout callout-amber" id="c_summaryBanner">--</div>
+
+        <div class="form-row-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">统一币种净收益对比</h2>
+            </div>
+            <div class="chart-wrap chart-sm">
+              <canvas id="c_chartProfit"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">含奖扣费综合年化对比</h2>
+            </div>
+            <div class="chart-wrap chart-sm">
+              <canvas id="c_chartApr"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         工具 7：真实年化 (CAGR) 与股息税后测算
+         ================================================================ -->
+    <section class="tool-panel" id="panel-dividend" role="tabpanel">
+      <div class="tool-intro">
+        <div>
+          <h1>真实年化与股息税后测算</h1>
+          <p>测算实盘复合年化回报 (CAGR) / 亏损回本涨幅，以及港股、美股、港股通预扣股息税后的实际被动收入。</p>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab active" id="x_tabRoi">真实年化 / 回本涨幅</button>
+        <button type="button" class="sub-tab" id="x_tabDiv">股息税后现金流</button>
+      </div>
+
+      <!-- 子标签 A：ROI / CAGR -->
+      <div class="sub-pane active" id="x_paneRoi">
+        <div class="workspace">
+          <div class="card sticky-col">
+            <div class="card-header">
+              <h2 class="card-title">交易回报参数</h2>
+            </div>
+            <div class="form-stack">
+              <div class="form-row-2">
+                <div class="field">
+                  <label class="field-label" for="xr_currency">币种</label>
+                  <select id="xr_currency" class="select-control"></select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="xr_convertTo">折合币种</label>
+                  <select id="xr_convertTo" class="select-control"></select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="xr_cost">买入总成本</label>
+                <div class="input-wrap">
+                  <span class="input-prefix xr-cur-sym">$</span>
+                  <input type="number" id="xr_cost" class="input-control has-prefix-lg" min="1" step="100">
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="xr_value">当前市值 / 卖出金额</label>
+                <div class="input-wrap">
+                  <span class="input-prefix xr-cur-sym">$</span>
+                  <input type="number" id="xr_value" class="input-control has-prefix-lg" min="0" step="100">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="field">
+                  <label class="field-label" for="xr_extraIncome">累计分红 / 返现</label>
+                  <div class="input-wrap">
+                    <span class="input-prefix xr-cur-sym">$</span>
+                    <input type="number" id="xr_extraIncome" class="input-control has-prefix-lg" min="0" step="10">
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="xr_fees">交易佣金 / 费用</label>
+                  <div class="input-wrap">
+                    <span class="input-prefix xr-cur-sym">$</span>
+                    <input type="number" id="xr_fees" class="input-control has-prefix-lg" min="0" step="5">
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="xr_days">实际持有天数</label>
+                <div class="input-wrap">
+                  <input type="number" id="xr_days" class="input-control has-suffix" min="1" step="1">
+                  <span class="input-suffix">天</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="workspace-stack">
+            <div class="hero-banner">
+              <div class="hero-grid">
+                <div>
+                  <div class="hero-metric-label">复合年化收益率（CAGR）</div>
+                  <div class="hero-metric-value is-gold" id="xr_cagr">0.00%</div>
+                  <div class="hero-metric-sub" id="xr_cagrSub">--</div>
+                </div>
+                <div>
+                  <div class="hero-metric-label">实际净盈亏</div>
+                  <div class="hero-metric-value" id="xr_profit">+$0.00</div>
+                  <div class="hero-metric-sub" id="xr_profitSub">--</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">净收回金额</div>
+                <div class="kpi-value" id="xr_netEnd">--</div>
+                <div class="kpi-sub" id="xr_netEndSub">--</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">简单年化收益率</div>
+                <div class="kpi-value is-primary" id="xr_simpleAnnual">--</div>
+                <div class="kpi-sub" id="xr_daysSub">--</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label" id="xr_breakLabel">盈利安全垫</div>
+                <div class="kpi-value is-success" id="xr_breakVal">--</div>
+                <div class="kpi-sub" id="xr_breakSub">--</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">72 法则翻倍参考</div>
+                <div class="kpi-value" id="xr_rule72">--</div>
+                <div class="kpi-sub" id="xr_rule72Sub">--</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">亏损回本涨幅速查表</h2>
+                <div class="card-subtitle">跌幅越大，回本所需涨幅呈非线性放大</div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>本金亏损幅度</th>
+                      <th>回本所需涨幅</th>
+                      <th>需翻倍数</th>
+                    </tr>
+                  </thead>
+                  <tbody id="xr_drawdownBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子标签 B：股息税后测算 -->
+      <div class="sub-pane" id="x_paneDiv">
+        <div class="workspace">
+          <div class="card sticky-col">
+            <div class="card-header">
+              <h2 class="card-title">股息参数设置</h2>
+            </div>
+            <div class="form-stack">
+              <div class="form-row-2">
+                <div class="field">
+                  <label class="field-label" for="xd_currency">持仓币种</label>
+                  <select id="xd_currency" class="select-control"></select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="xd_convertTo">折合币种</label>
+                  <select id="xd_convertTo" class="select-control"></select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="xd_holdingValue">持仓总市值</label>
+                <div class="input-wrap">
+                  <span class="input-prefix xd-cur-sym">$</span>
+                  <input type="number" id="xd_holdingValue" class="input-control has-prefix-lg" min="0" step="1000">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="field">
+                  <label class="field-label" for="xd_yieldPct">税前股息率</label>
+                  <div class="input-wrap">
+                    <input type="number" id="xd_yieldPct" class="input-control has-suffix" min="0" max="50" step="0.1">
+                    <span class="input-suffix">%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="xd_freq">每年派息次数</label>
+                  <select id="xd_freq" class="select-control">
+                    <option value="1">年派（1次）</option>
+                    <option value="2">半年派（2次）</option>
+                    <option value="4" selected>季派（4次）</option>
+                    <option value="12">月派（12次）</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="xd_taxPct">股息预扣税率</label>
+                <div class="input-wrap">
+                  <input type="number" id="xd_taxPct" class="input-control has-suffix" min="0" max="100" step="0.5">
+                  <span class="input-suffix">%</span>
+                </div>
+                <div class="quick-pills">
+                  <button type="button" class="quick-pill" data-tax-preset="0">香港本地股 0%</button>
+                  <button type="button" class="quick-pill" data-tax-preset="10">美股W-8BEN 10%</button>
+                  <button type="button" class="quick-pill" data-tax-preset="20">港股通 20%</button>
+                  <button type="button" class="quick-pill" data-tax-preset="30">美股无协定 30%</button>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="xd_feePerYear">年度股息托管/平台费</label>
+                <div class="input-wrap">
+                  <span class="input-prefix xd-cur-sym">$</span>
+                  <input type="number" id="xd_feePerYear" class="input-control has-prefix-lg" min="0" step="1">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="workspace-stack">
+            <div class="hero-banner">
+              <div class="hero-grid">
+                <div>
+                  <div class="hero-metric-label">税后年度净股息</div>
+                  <div class="hero-metric-value is-gold" id="xd_annualNet">$0.00</div>
+                  <div class="hero-metric-sub" id="xd_annualNetFx">--</div>
+                </div>
+                <div>
+                  <div class="hero-metric-label">税后实际股息率</div>
+                  <div class="hero-metric-value" id="xd_afterTaxYield">0.00%</div>
+                  <div class="hero-metric-sub" id="xd_afterTaxSub">--</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">折合每月净收入</div>
+                <div class="kpi-value is-success" id="xd_monthlyNet">--</div>
+                <div class="kpi-sub" id="xd_monthlyFx">--</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">每次派息净到手</div>
+                <div class="kpi-value is-primary" id="xd_perPayout">--</div>
+                <div class="kpi-sub" id="xd_freqSub">--</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">税前年度总股息</div>
+                <div class="kpi-value" id="xd_annualGross">--</div>
+                <div class="kpi-sub" id="xd_taxSub">--</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">年度税费总损耗</div>
+                <div class="kpi-value is-danger" id="xd_totalDrag">--</div>
+                <div class="kpi-sub" id="xd_feeSub">--</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">年度股息税费拆解</h2>
+              <div class="stacked-bar-wrap">
+                <div class="stacked-bar">
+                  <div id="xd_segNet" style="background:#10b981;width:85%"></div>
+                  <div id="xd_segTax" style="background:#f59e0b;width:10%"></div>
+                  <div id="xd_segFee" style="background:#ef4444;width:5%"></div>
+                </div>
+                <div class="bar-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span><span id="xd_legNet">到手净股息</span></span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span><span id="xd_legTax">预扣股息税</span></span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span><span id="xd_legFee">平台/托管费</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div style="display:flex;align-items:center;gap:8px">
+          <img src="favicon.svg" alt="" width="20" height="20">
+          <strong>KirinBonus 投资计算工具箱</strong>
+          <span>·</span>
+          <a href="https://kirinbonus.com" target="_blank" rel="noopener">KirinBonus.com</a>
+        </div>
+        <div class="footer-links">
+          <button type="button" data-tool="yield">本金收益</button>
+          <button type="button" data-tool="payconnect">跨境支付通</button>
+          <button type="button" data-tool="fx">汇率换算</button>
+          <button type="button" data-tool="bonus">加息券/迎新</button>
+          <button type="button" data-tool="dca">定投复利</button>
+          <button type="button" data-tool="goal">目标反推</button>
+          <button type="button" data-tool="compare">跨币种对比</button>
+          <button type="button" data-tool="dividend">真实年化/股息</button>
+        </div>
+      </div>
+      <div id="footerNote">
+        计算结果仅供测算参考，不构成任何投资建议；实际利息与汇率请以各银行及券商官方结算为准。
+      </div>
+      <div style="font-size:11.5px;color:var(--text-faint)">
+        提示：支持 URL 参数直链预填（如 <code>?tool=yield&amp;currency=HKD&amp;principal=100000&amp;days=90&amp;annual=3.8</code>）与 iframe 嵌入模式（追加 <code>&amp;embed=1</code>）。
+      </div>
+    </div>
+  </footer>
+
+  <!-- 零构建静态脚本按序加载（兼容 file:// 双击预览与 EdgeOne Pages 部署） -->
+  <script src="calculator-data.js?v=2.0.1"></script>
+  <script src="js/utils.js?v=2.0.1"></script>
+  <script src="js/fx.js?v=2.0.1"></script>
+  <script src="js/finance.js?v=2.0.1"></script>
+  <script src="js/charts.js?v=2.0.2"></script>
+  <script src="js/tools/yield.js?v=2.0.1"></script>
+  <script src="js/tools/payconnect.js?v=2.0.1"></script>
+  <script src="js/tools/fx-tool.js?v=2.0.1"></script>
+  <script src="js/tools/bonus.js?v=2.0.1"></script>
+  <script src="js/tools/dca.js?v=2.0.1"></script>
+  <script src="js/tools/goal.js?v=2.0.1"></script>
+  <script src="js/tools/compare.js?v=2.0.1"></script>
+  <script src="js/tools/dividend.js?v=2.0.1"></script>
+  <script src="js/app.js?v=2.0.1"></script>
 </body>
 
 </html>
