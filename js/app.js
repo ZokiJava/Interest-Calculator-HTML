@@ -6,6 +6,40 @@
   const U = KB.utils;
 
   const VALID_TOOLS = ["yield", "payconnect", "fx", "bonus", "dca", "goal", "compare", "dividend"];
+  const TOOL_SEO = {
+    yield: {
+      title: "本金收益计算器 — KirinBonus 投资计算工具箱",
+      desc: "年化收益率与每日收益率实时双向换算，支持 365/360 基准、单利复利对比曲线、实时汇率折合及明细表 CSV 导出。"
+    },
+    payconnect: {
+      title: "跨境支付通内地银行换港币比价榜 — KirinBonus 投资计算工具箱",
+      desc: "实时聚合农行、招行、中行、建行、工行官方外汇牌价，按现汇卖出价排序对比跨境支付通换港币与美元哪家最划算。"
+    },
+    fx: {
+      title: "多币种实时汇率换算与汇差损耗 — KirinBonus 投资计算工具箱",
+      desc: "覆盖港币、美元、人民币、澳门元等 10 种常用货币实时换算，支持银行实际成交价点差与电汇手续费损耗测算。"
+    },
+    bonus: {
+      title: "加息券与迎新综合年化计算器 — KirinBonus 投资计算工具箱",
+      desc: "精确还原限额限时加息券、迎新现金返现与电汇磨损费后的真实综合年化 APR/APY。"
+    },
+    dca: {
+      title: "定投复利计算器 — KirinBonus 投资计算工具箱",
+      desc: "支持周/双周/月定投、管理费扣除、通胀真实购买力折算、4%法则被动收入与敏感性对比。"
+    },
+    goal: {
+      title: "投资目标反推计算器 — KirinBonus 投资计算工具箱",
+      desc: "已知目标金额，一键反推每月需定投金额、所需年限或所需年化收益率，含 72 法则翻倍参考。"
+    },
+    compare: {
+      title: "跨币种投资方案对比 — KirinBonus 投资计算工具箱",
+      desc: "同时对比港币、美元、人民币等最多 3 个不同期限与返现的理财方案，按实时汇率统一折算选出最优方案。"
+    },
+    dividend: {
+      title: "真实年化与股息税后测算 — KirinBonus 投资计算工具箱",
+      desc: "实盘复合年化 CAGR 与亏损回本涨幅计算，以及港股、美股 W-8BEN、港股通股息预扣税后现金流测算。"
+    }
+  };
   let activeTool = "yield";
   const initialized = {};
 
@@ -102,6 +136,13 @@
 
     if (pushUrl) {
       U.updateQueryParams({ tool: toolId });
+    }
+
+    const seo = TOOL_SEO[toolId];
+    if (seo) {
+      document.title = seo.title;
+      const descMeta = document.querySelector('meta[name="description"]');
+      if (descMeta) descMeta.setAttribute("content", seo.desc);
     }
   }
 

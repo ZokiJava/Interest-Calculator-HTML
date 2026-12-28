@@ -1,0 +1,47 @@
+{
+  "name": "KirinBonus 投资计算工具箱",
+  "short_name": "KirinBonus工具",
+  "description": "本金收益、跨境支付通银行换港币比价、实时汇率换算与汇差损耗、加息券综合年化、定投复利及股息税后测算。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f5f9",
+  "theme_color": "#1d4ed8",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "跨境支付通比价",
+      "short_name": "跨境比价",
+      "url": "/?tool=payconnect",
+      "description": "对比农行、招行、中行、建行、工行换港币现汇卖出价"
+    },
+    {
+      "name": "实时汇率换算",
+      "short_name": "汇率换算",
+      "url": "/?tool=fx",
+      "description": "多币种实时换算与银行汇差损耗计算"
+    },
+    {
+      "name": "本金收益计算器",
+      "short_name": "本金收益",
+      "url": "/?tool=yield",
+      "description": "年化与日收益率双向换算及复利曲线"
+    }
+  ]
+}

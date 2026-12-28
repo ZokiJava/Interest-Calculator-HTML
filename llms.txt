@@ -1,0 +1,25 @@
+# KirinBonus 投资计算工具箱
+
+> 免费、极速、无需登录的多币种投资与跨境汇款测算工具站（https://tool.kirinbonus.com/），隶属于专注港澳银行开户、海外券商与返现福利资讯的 [KirinBonus.com](https://kirinbonus.com)。
+
+## 核心工具列表
+
+- [跨境支付通内地银行换汇比价榜](https://tool.kirinbonus.com/?tool=payconnect)：实时聚合中国农业银行、招商银行、中国银行、中国建设银行、中国工商银行官方外汇牌价（支持交通银行及兴业/平安/中信/浦发/宁波等扩容银行手动录入 App 实时价），按现汇卖出价（每 100 港币或美元所需人民币，越低越划算）排序，测算跨境支付通南向换汇成本与价差。
+- [币种汇率换算与汇差损耗](https://tool.kirinbonus.com/?tool=fx)：覆盖 HKD、USD、CNY、MOP、SGD、GBP、EUR、JPY、AUD、CAD 十种常用货币，自动拉取参考中间价并支持输入银行/换汇平台实际成交汇率与电汇手续费，精确计算点差与总汇差损耗。
+- [本金收益计算器](https://tool.kirinbonus.com/?tool=yield)：年化收益率与每日收益率实时双向换算，支持 365/360 天计息基准、简单收益与每日复利双曲线对比、每万元日收益（万份收益）、实时汇率折合及按日/月/年明细表 CSV 导出。
+- [加息券与迎新综合年化](https://tool.kirinbonus.com/?tool=bonus)：针对银行/券商“限额、限时加息券 + 现金返现 - 汇款磨损费”场景，计算真实综合年化 APR/APY 与不同本金档位资金利用率。
+- [定投复利计算器](https://tool.kirinbonus.com/?tool=dca)：支持周/双周/月定投、管理费扣除、通胀真实购买力折算、4% 法则被动收入估算及收益率敏感性对比。
+- [投资目标反推计算器](https://tool.kirinbonus.com/?tool=goal)：已知目标金额，一键反推每月需定投金额、所需年限或所需年化收益率，含 72 法则参考。
+- [跨币种投资方案对比](https://tool.kirinbonus.com/?tool=compare)：最多对比 3 个不同币种、期限、返现与手续费的存款/理财方案，按实时参考汇率统一折算选出最优方案。
+- [真实年化与股息税后测算](https://tool.kirinbonus.com/?tool=dividend)：支持实盘 CAGR、亏损回本涨幅速查表，以及香港本地股（0%）、美股 W-8BEN（10%）、港股通（20%）、无协定美股（30%）股息预扣税后现金流测算。
+
+## 外链预填与嵌入说明
+
+- 所有工具均支持 URL 参数直链预填，例如：
+  - `https://tool.kirinbonus.com/?tool=yield&currency=HKD&to=CNY&principal=100000&days=90&annual=3.8`
+  - `https://tool.kirinbonus.com/?tool=payconnect&currency=HKD&amount=50000`
+- 在任意链接后追加 `&embed=1` 可隐藏页头、导航与页脚，用于博客或资讯文章 `iframe` 嵌入。
+
+## 免责声明
+
+所有汇率与利息计算结果仅供测算参考，不构成投资建议；实际跨境支付通汇款与银行理财结算请以各金融机构官方确认页面为准。

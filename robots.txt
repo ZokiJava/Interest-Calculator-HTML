@@ -1,2 +1,8 @@
+# Robots.txt for https://tool.kirinbonus.com
+# KirinBonus 投资计算工具箱
+
 User-agent: *
 Allow: /
+Disallow: /api/
+
+Sitemap: https://tool.kirinbonus.com/sitemap.xml
